@@ -204,7 +204,7 @@
         <h2 id="ov-title"><span class="ember">Ember</span> Bastion</h2>
         <p id="ov-text">怪物沿石路进犯熔火堡垒。在路旁建塔、升级火力，别让它们冲进城门——撑过第 20 波的熔火魔王，你就是堡垒的守护者。</p>
         <button class="big-btn" id="ov-btn">开始布防</button>
-        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级/出售 · 空格开波 · 1–4 选塔</div>
+        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级/出售 · 空格开波 · 1–5 选塔</div>
       </div>
     </div>
 
@@ -262,7 +262,7 @@
     <div class="kit">
       <div class="card">
         <h3>游戏一句话介绍（Game pitch）</h3>
-        <pre id="copy-pitch">Ember Bastion is a browser-based tower defense game built from scratch. Players defend a volcanic fortress against 20 waves of escalating enemies — goblins, runners, armored brutes, shield wardens and a magma boss — by placing and upgrading four tower types (ember turret, frost spire, mortar, arc coil) with splash, slow and chain-lightning synergies. It runs instantly in any browser, no install needed.</pre>
+        <pre id="copy-pitch">Ember Bastion is a browser-based tower defense game built from scratch. Players defend a volcanic fortress against 20 waves of escalating enemies — goblins, runners, armored brutes, shield wardens and a magma boss — by placing and upgrading five tower types (ember turret, frost spire, mortar, arc coil, longshot sniper) with splash, slow and chain-lightning synergies. It runs instantly in any browser, no install needed.</pre>
         <button class="copy-btn" data-copy="copy-pitch">复制这段</button>
       </div>
       <div class="card">
@@ -293,7 +293,7 @@
     </div>
   </section>
 
-  <footer>Ember Bastion · 从零开发的塔防原型：4 种防御塔、5 种敌人、20 波 + 无尽模式、升级/出售、倍速与自动开波。后续路线：多地图、技能树、排行榜与 Steam 版。</footer>
+  <footer>Ember Bastion · 从零开发的塔防原型：5 种防御塔、5 种敌人、20 波 + 无尽模式、升级/出售、倍速与自动开波。后续路线：多地图、技能树、排行榜与 Steam 版。</footer>
 </div>
 
 <script>
@@ -327,9 +327,12 @@ var TOWERS={
          icon:'<svg viewBox="0 0 32 32"><path d="M6 26L20 8l5 4L12 28z" fill="#c23b2e"/><circle cx="23" cy="7" r="4.5" fill="#f09a3e"/><path d="M4 29h24" stroke="#8a6f4d" stroke-width="3" stroke-linecap="round"/></svg>'},
   arc:{name:"电弧线圈",en:"ARC COIL",cost:90, range:2.7,dmg:19,rate:0.95,color:"#9b6dd6",
          desc:"闪电在敌人间连锁跳跃 3 次。",
-         icon:'<svg viewBox="0 0 32 32"><path d="M18 2L7 18h7l-3 12L24 13h-8z" fill="#9b6dd6"/></svg>'}
+         icon:'<svg viewBox="0 0 32 32"><path d="M18 2L7 18h7l-3 12L24 13h-8z" fill="#9b6dd6"/></svg>'},
+  sniper:{name:"狙击长枪",en:"LONGSHOT SNIPER",cost:150,range:5.2,dmg:48,rate:0.4,color:"#3d6ea8",
+         desc:"射程极远、射速极慢，总是瞄准走得最远的敌人，一发入魂。",
+         icon:'<svg viewBox="0 0 32 32" fill="none" stroke="#7fb3e8" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="10.5"/><path d="M16 1.5v7M16 23.5v7M1.5 16h7M23.5 16h7"/><circle cx="16" cy="16" r="2.6" fill="#7fb3e8" stroke="none"/></svg>'}
 };
-var TOWER_ORDER=["ember","frost","mortar","arc"];
+var TOWER_ORDER=["ember","frost","mortar","arc","sniper"];
 
 var FOES={
   grunt:{name:"哥布林", hp:24,  speed:54, reward:6,  dmg:1, r:14, color:"#6fae4e", desc:"最常见的杂兵，靠数量压人。"},
@@ -448,11 +451,15 @@ function fire(t,target,st){
   }else{
     projectiles.push({
       x:t.x,y:t.y-14,target:target,tx:target.x,ty:target.y,type:t.type,
-      dmg:st.dmg,speed:t.type==="mortar"?300:t.type==="frost"?400:460,
+      dmg:st.dmg,speed:t.type==="mortar"?300:t.type==="frost"?400:t.type==="sniper"?1700:460,
       splash:t.type==="mortar"?(1.05+0.18*(t.level-1))*CELL:0,
       slow:t.type==="frost"?(0.55-0.05*(t.level-1)):0,src:t
     });
     if(t.type==="mortar") sfx(140,0.12,"triangle",0.06);
+    if(t.type==="sniper"){
+      beams.push({pts:[{x:t.x,y:t.y-14},{x:target.x,y:target.y}],ttl:0.1,color:"#9fc8ff"});
+      sfx(1250,0.05,"square",0.025);
+    }
   }
 }
 function burst(x,y,color,n){
@@ -507,6 +514,13 @@ function update(dt){
       t.target=null; var bestP=-1;
       enemies.forEach(function(e){
         if(Math.hypot(e.x-t.x,e.y-t.y)<=st.range&&e.progress>bestP){bestP=e.progress;t.target=e;}
+      });
+    }
+    if(t.type==="sniper"&&t.cool<=0){
+      /* sniper always re-acquires the enemy furthest along the path before each shot */
+      var bestS=-1; t.target=null;
+      enemies.forEach(function(e){
+        if(Math.hypot(e.x-t.x,e.y-t.y)<=st.range&&e.progress>bestS){bestS=e.progress;t.target=e;}
       });
     }
     if(t.target){
@@ -664,7 +678,7 @@ function draw(now){
   /* beams */
   beams.forEach(function(b){
     ctx.globalAlpha=Math.min(1,b.ttl/0.15);
-    ctx.strokeStyle="#c9a6ff"; ctx.lineWidth=3; ctx.lineJoin="round";
+    ctx.strokeStyle=b.color||"#c9a6ff"; ctx.lineWidth=b.color?2:3; ctx.lineJoin="round";
     ctx.beginPath();
     b.pts.forEach(function(p,idx){
       if(idx===0) ctx.moveTo(p.x,p.y);
@@ -680,9 +694,9 @@ function draw(now){
   });
   /* projectiles */
   projectiles.forEach(function(p){
-    var col=p.type==="frost"?"#9fdcf2":p.type==="mortar"?"#ffb35c":"#ffd27a";
+    var col=p.type==="frost"?"#9fdcf2":p.type==="mortar"?"#ffb35c":p.type==="sniper"?"#a8d4ff":"#ffd27a";
     ctx.fillStyle=col;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.type==="mortar"?6:4,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.type==="mortar"?6:p.type==="sniper"?3:4,0,7); ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.85)";
     ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,7); ctx.fill();
   });
@@ -752,6 +766,10 @@ function drawTower(t){
   ctx.fillStyle="#3a2f26";
   if(t.type==="mortar"){ ctx.fillRect(2,-6,20,12); ctx.fillStyle="#241c15"; ctx.fillRect(18,-6,5,12); }
   else if(t.type==="ember"){ ctx.fillRect(4,-3.4,17,6.8); }
+  else if(t.type==="sniper"){
+    ctx.fillStyle="#2c3e55"; ctx.fillRect(0,-2.6,30,5.2);
+    ctx.fillStyle="#1d2a3c"; ctx.fillRect(24,-5,7,10);
+  }
   ctx.restore();
   if(t.type==="ember"){
     ctx.fillStyle="#e0682c";
@@ -777,6 +795,13 @@ function drawTower(t){
     });
     ctx.fillStyle="#e4d4ff";
     ctx.beginPath(); ctx.arc(0,-17,4.6,0,7); ctx.fill();
+  }else if(t.type==="sniper"){
+    ctx.fillStyle="#33465e";
+    ctx.beginPath(); ctx.arc(0,-2,9,0,7); ctx.fill();
+    ctx.fillStyle="#22303f";
+    ctx.beginPath(); ctx.arc(0,-9,6.5,0,7); ctx.fill();
+    ctx.fillStyle="#9fc8ff";
+    ctx.beginPath(); ctx.arc(0,-9,3,0,7); ctx.fill();
   }
   /* level pips */
   for(var i=0;i<t.level;i++){
@@ -1043,7 +1068,7 @@ $("ov-btn").addEventListener("click",function(){
 document.addEventListener("keydown",function(ev){
   if(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName)) return;
   var k=ev.key.toLowerCase();
-  if(k>="1"&&k<="4"){
+  if(k>="1"&&k<="5"){
     buildType=TOWER_ORDER[Number(k)-1]; selected=null; renderShop(); renderPanel(true);
   }else if(k===" "){
     ev.preventDefault(); ensureAudio(); startWave();
