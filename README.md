@@ -5,6 +5,7 @@ A browser tower defense game built from scratch. Play it on itch.io: https://emb
 Darkness has swallowed the land, and only the Ember Bastion still burns. Across a four-chapter campaign, enemies march from the portal along the stone path toward your castle. Spend gold to place towers along the route and hold the line across 20 waves — the map itself changes with each chapter, and the final chapter opens two entrances that converge on your gate.
 
 ## Features
+- 2.5D pseudo-3D cartoon art: volumetric towers that grow taller as they level up, and big-headed foes with toon shading and soft shadows
 - 5 tower types: Ember Turret, Frost Spire (slow), Magma Mortar (splash), Arc Coil (chain lightning), Longshot Sniper (extreme range)
 - 8 enemy types plus spawnlings and elite variants — including the healing Ember Shaman, the splitting Fission Beast, and the shielded Crystal Warden; boss fights on waves 10 and 20, endless mode after that
 - Four-chapter story with chapter maps and backgrounds; towers caught by a terrain change are fully refunded
