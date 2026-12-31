@@ -162,6 +162,7 @@
   .sel-head .lvl{color:var(--accent);font-weight:700}
   .sel-stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px;font-size:14px;color:var(--muted)}
   .sel-stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sel-next{margin-top:6px;font-size:13px;color:#f6c453}
   .sel-actions{display:flex;gap:8px;margin-top:10px}
   .sel-actions button{flex:1;border-radius:10px;padding:10px 6px;font-weight:700;font-size:15px;min-height:44px}
   .up-btn{border:0;color:#fff7ea;background:linear-gradient(180deg,#e87a30,#c2511d)}
@@ -235,7 +236,7 @@
         <p id="ov-text">黑暗吞噬了大地，唯有熔火堡垒仍在燃烧。指挥官，守住最后的防线，点燃人类的希望之火！</p>
         <div class="records" id="records"></div>
         <button class="big-btn" id="ov-btn">开始布防</button>
-        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级/出售 · 空格开波 · 1–6 选塔 · F 变速 · Q 熔火天降</div>
+        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级（U）/出售 · 空格开波 · 1–6 选塔 · F 变速 · Q 熔火天降</div>
       </div>
     </div>
 
@@ -271,7 +272,7 @@
           <li><b>弯道最值钱</b>：塔放在路的拐角，射程能覆盖两段路。</li>
           <li><b>霜冻 + 迫击炮</b>：先减速聚怪，再一炮溅射清场。</li>
           <li><b>电弧清快怪</b>：疾行者跑得快，连锁闪电专治成群小怪。</li>
-          <li><b>留意金冠</b>：第 8 波起可能出现精英，生命三倍，赏金四倍，漏掉多扣 1 点生命。</li>
+          <li><b>留意金冠</b>：第 8 波起可能出现精英，生命三倍，赏金三倍，漏掉多扣 1 点生命。</li>
           <li><b>别贪新塔</b>：一座 3 级塔的火力胜过两座 1 级塔。</li>
         </ul>
       </div>
@@ -406,10 +407,10 @@ var FOES={
   runner:{name:"疾行者",hp:18,  speed:96, reward:7,  dmg:1, r:12, color:"#e8a13a", desc:"跑得飞快，第 2 波起成群出现。"},
   brute:{name:"重甲兽", hp:170, speed:34, reward:16, dmg:3, r:19, color:"#8a5fa8", desc:"血厚攻高，漏一只扣 3 点生命。"},
   aegis:{name:"盾卫",   hp:85,  speed:58, reward:12, dmg:2, r:15, color:"#4d7dd9", desc:"举盾推进，中后期主力。"},
-  shaman:{name:"熔火萨满",hp:70,speed:46,reward:18,dmg:2,r:15,color:"#d94f8a",desc:"第 7 波起，每 2 秒为附近友军恢复 6% 生命，优先击杀。"},
+  shaman:{name:"熔火萨满",hp:70,speed:46,reward:18,dmg:2,r:15,color:"#d94f8a",desc:"第 7 波起，每 2 秒为附近友军恢复 6.25% 生命，优先击杀。"},
   splitter:{name:"裂变体",hp:120,speed:44,reward:14,dmg:2,r:17,color:"#7ac74f",desc:"第 9 波起，死亡时分裂出两只小裂变体。"},
   spawnling:{name:"小裂变体",hp:30,speed:78,reward:4,dmg:1,r:10,color:"#a4e36b",desc:"从母体倒下的位置加速突进，不再分裂。"},
-  warden:{name:"晶盾行者",hp:260,speed:36,reward:30,dmg:3,r:18,color:"#53c8c0",desc:"第 12 波起，护盾相当于生命上限的 40%，破盾前免疫减速。"},
+  warden:{name:"晶盾行者",hp:260,speed:36,reward:30,dmg:3,r:18,color:"#53c8c0",desc:"第 12 波起，护盾相当于生命上限的 43%，破盾前免疫减速。"},
   boss:{name:"熔火魔王",hp:2100,speed:30, reward:250,dmg:10,r:26, color:"#c23b2e", desc:"第 10、20 波压阵，漏了直接扣 10 点。"}
 };
 
@@ -501,7 +502,19 @@ function waveComp(w){
   if(w%10===0) q.push("boss");
   return q;
 }
-function hpScale(w){ return Math.pow(1.15,w-1); }
+function hpScale(w){
+  var scale=Math.pow(1.157,w-1);
+  /* Late-game pressure: chapters 4 foes thicken beyond the base curve. */
+  if(w>=11) scale*=Math.pow(1.006,w-10);
+  if(w>=16) scale*=Math.pow(1.038,w-15);
+  return scale;
+}
+function rewardScale(w){
+  /* Early economy untouched; kill income tapers so a maxed board
+     cannot bank several thousand gold by wave 20. */
+  return w<=6?1:Math.max(0.52,1-(w-6)*0.035);
+}
+function waveBonus(w){ return 16+w; }
 function wavePreviewText(w){
   var q=waveComp(w), counts={}, order=[];
   q.forEach(function(t){ if(!counts[t]){counts[t]=0;order.push(t);} counts[t]++; });
@@ -509,7 +522,7 @@ function wavePreviewText(w){
     var s=FOES[t].name+" ×"+counts[t];
     return t==="boss"?'<span class="boss">'+s+"（Boss！）</span>":s;
   });
-  return (w>20?"无尽 · ":"")+"下一波（第 "+w+" 波）：<b>"+parts.join(" · ")+"</b>，清完奖励 "+(24+w*2)+" 金币。";
+  return (w>20?"无尽 · ":"")+"下一波（第 "+w+" 波）：<b>"+parts.join(" · ")+"</b>，清完奖励 "+waveBonus(w)+" 金币。";
 }
 function startWave(){
   if(waveActive||gameOver||!started) return;
@@ -527,11 +540,11 @@ function startWave(){
 function spawn(type,parent){
   var f=FOES[type], scale=hpScale(activeWave);
   var hp=type==="boss"
-    ? Math.round(f.hp*Math.pow(1.6,activeWave/10-1))
+    ? Math.round(f.hp*Math.pow(1.78,activeWave/10-1))
     : Math.round(f.hp*scale);
-  var elite=type!=="boss"&&activeWave>=8&&Math.random()<Math.min(0.04+(activeWave-8)*0.008,0.15);
-  if(elite) hp*=3;
-  var shield=type==="warden"?hp*0.4:0;
+  var elite=type!=="boss"&&activeWave>=8&&Math.random()<Math.min(0.04+(activeWave-8)*0.0105,0.21);
+  if(elite) hp*=3.1;
+  var shield=type==="warden"?hp*0.43:0;
   var waypoints=parent?parent.waypoints:routes[routeIndex++%routes.length];
   var origin=parent||waypoints[0];
   if(type==="boss"){
@@ -544,8 +557,8 @@ function spawn(type,parent){
   enemies.push({
     waypoints:waypoints,type:type,x:origin.x,y:origin.y,wp:parent?parent.wp:1,hp:hp,maxHp:hp,elite:elite,
     shield:shield,maxShield:shield,healTimer:2,
-    speed:f.speed*(0.94+Math.random()*0.12)*(elite?0.92:1),
-    reward:f.reward*(elite?4:1),dmg:f.dmg+(elite?1:0),r:f.r*(elite?1.25:1),
+    speed:f.speed*(1+Math.min(0.07,Math.max(0,activeWave-8)*0.006))*(0.94+Math.random()*0.12)*(elite?0.94:1),
+    reward:Math.max(1,Math.round(f.reward*rewardScale(activeWave)*(elite?3:1))),dmg:f.dmg+(elite?1:0),r:f.r*(elite?1.25:1),
     progress:parent?parent.progress:0,slowUntil:0,slowFactor:1,flash:0,dead:false,seed:Math.random()*10
   });
 }
@@ -709,7 +722,7 @@ function update(dt){
     enemies.forEach(function(ally){
       if(ally===e||ally.type==="boss"||ally.hp>=ally.maxHp) return;
       if(Math.hypot(ally.x-e.x,ally.y-e.y)>90) return;
-      ally.hp=Math.min(ally.maxHp,ally.hp+ally.maxHp*0.06);
+      ally.hp=Math.min(ally.maxHp,ally.hp+ally.maxHp*0.0625);
       burst(ally.x,ally.y,"#ff85bb",5);
     });
   });
@@ -785,7 +798,7 @@ function update(dt){
   /* wave clear */
   if(waveActive&&!spawnQueue.length&&!enemies.length&&!gameOver){
     waveActive=false;
-    var bonus=24+activeWave*2;
+    var bonus=waveBonus(activeWave);
     gold+=bonus; score+=activeWave*50;
     if(activeWave===20&&!victoryShown){
       victoryShown=true;
@@ -1455,6 +1468,42 @@ function drawFoe(e,now){
       }
     }
   }
+  /* --- modeling refinement pass (visual only, no collision change) --- */
+  if(!e.flash){
+    // warm rim light on the lit side + soft belly highlight for volume
+    ctx.save(); ctx.globalAlpha=.5;
+    line("rgba(255,240,190,.85)",2.2,[-r*.72,-r*.55,-r*.85,0,-r*.6,r*.55]);
+    ctx.restore();
+    oval(-r*.28,r*.28,r*.42,r*.3,"rgba(255,255,255,.10)",0);
+    if(type==="grunt"){
+      oval(0,7,5,4,"rgba(255,244,205,.55)",1.2);           // belly patch
+      line(ink,2,[-8,-10,-2,-8]); line(ink,2,[9,-10,4,-8]); // brows
+    }else if(type==="runner"){
+      for(var i=0;i<3;i++) line("rgba(255,255,255,.55)",1.8,[-16-i*4,-4+i*5,-24-i*5,-4+i*5]); // speed lines
+    }else if(type==="brute"){
+      for(var i=0;i<3;i++){ctx.beginPath();ctx.arc(0,4-i*6,15-i*2,Math.PI*1.15,Math.PI*1.85);ctx.strokeStyle="rgba(20,16,28,.55)";ctx.lineWidth=2.4;ctx.stroke();} // back plates
+      for(var d=-1;d<=1;d+=2) poly("#fff3d0",[d*8,2,d*13,-6,d*12,4],1.4); // tusks
+    }else if(type==="aegis"){
+      oval(.5,2,2.2,2.6,"rgba(255,255,255,.75)",0);        // shield boss glint
+      line("rgba(20,30,50,.5)",1.6,[-9,6,-4,3]); line("rgba(20,30,50,.5)",1.6,[10,-1,6,2]); // dents
+    }else if(type==="shaman"){
+      line(gold,2,[-8,10,0,7,8,10]);                        // robe trim
+      var hp2=.6+.4*pulse; oval(0,0,3*hp2,3*hp2,"rgba(190,255,140,.8)",0); // heal core pulse
+    }else if(type==="splitter"){
+      oval(-6,4,3.4,3,"rgba(40,80,30,.45)",0); oval(6,5,3,2.6,"rgba(40,80,30,.45)",0); // inner cores
+      oval(-7,-9,2.4,1.6,"rgba(255,255,255,.65)",0); oval(7,-9,2.4,1.6,"rgba(255,255,255,.65)",0);
+    }else if(type==="spawnling"){
+      oval(-6,3,2,1.4,"rgba(255,150,150,.55)",0); oval(6,3,2,1.4,"rgba(255,150,150,.55)",0); // cheeks
+      poly("#7ac74f",[0,-9,3,-14,6,-10,2,-8],1.2);         // sprout
+    }else if(type==="warden"){
+      if(e.shield>0){var sp=e.shield/e.maxShield;           // hex facets fade as shield drops
+        ctx.save(); ctx.globalAlpha=.25+.55*sp; ctx.strokeStyle="#c8fffa"; ctx.lineWidth=1.4;
+        ctx.beginPath(); for(var i=0;i<6;i++){var a=i*Math.PI/3+.5;var hx=17*Math.cos(a),hy=17*Math.sin(a);i?ctx.lineTo(hx,hy):ctx.moveTo(hx,hy);} ctx.closePath(); ctx.stroke(); ctx.restore();}
+    }else if(type==="boss"){
+      var bp=.75+.25*pulse; oval(0,16,6*bp,4.5*bp,"rgba(255,170,60,.85)",0); oval(0,16,3*bp,2.2*bp,"#fff3b0",0); // chest core
+      if(e.hp<e.maxHp*.5){line(fire,2,[-14,-2,-8,4,-12,9]);line(fire,2,[14,-2,8,4,12,9]);} // cracks when hurt
+    }
+  }
   if(!e.flash){
     var light=ctx.createRadialGradient(-face*r*.48,-r*.55,0,-face*r*.48,-r*.55,r*1.8);
     light.addColorStop(0,"rgba(255,248,201,.17)");
@@ -1558,8 +1607,9 @@ function renderPanel(force){
       '<div class="sel-head"><span class="name">'+b.name+'</span><span class="lvl">'+t.level+' 级'+(maxed?"（满级）":"")+'</span></div>'+
       '<div class="sel-stats"><span>伤害 <b>'+Math.round(st.dmg)+'</b></span><span>射程 <b>'+(st.range/CELL).toFixed(1)+'</b></span>'+
       '<span>射速 <b>'+st.rate.toFixed(2)+'/s</b></span><span>击杀 <b>'+t.kills+'</b></span></div>'+
+      (maxed?'<div class="sel-next">已达最高 3 级</div>':'<div class="sel-next">⬆ 升到 '+(t.level+1)+' 级：伤害 '+Math.round(towerStats({type:t.type,level:t.level+1}).dmg)+' · 射程 '+(towerStats({type:t.type,level:t.level+1}).range/CELL).toFixed(1)+' · 射速 '+towerStats({type:t.type,level:t.level+1}).rate.toFixed(2)+'/s</div>')+
       '<div class="sel-actions">'+
-      '<button class="up-btn" id="up-btn" '+(maxed||gold<cost?"disabled":"")+'>'+(maxed?"已满级":"升级 · "+cost+" 金币")+'</button>'+
+      '<button class="up-btn" id="up-btn" '+(maxed||gold<cost?"disabled":"")+'>'+(maxed?"已满级（3 级）":"⬆ 升级到 "+(t.level+1)+" 级 · "+cost+" 金币（U）")+'</button>'+
       '<button class="sell-btn" id="sell-btn">出售 · +'+Math.round(t.invested*0.7)+'</button></div>';
     if(!maxed) $("up-btn").addEventListener("click",upgradeSelected);
     $("sell-btn").addEventListener("click",sellSelected);

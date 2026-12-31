@@ -11,6 +11,7 @@ Darkness has swallowed the land, and only the Ember Bastion still burns. Across 
 - Four-chapter story with chapter maps and backgrounds; towers caught by a terrain change are fully refunded
 - Active skill "Meteor Fall" (Q): screen-wide damage on a 45-second cooldown
 - Upgrade towers to level 3 or sell them back
+- Balanced difficulty curve with refined foe art and stronger late-game enemies
 - Next-wave preview, persistent local records (best wave / cleared / endless best), pause, x1/x2/x3 speed, auto-wave, sound effects, keyboard controls
 - Desktop and mobile, single self-contained `index.html`
 
