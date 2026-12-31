@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Ember Bastion — 塔防游戏</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#e9e4d8; --panel:#f7f3ea; --panel2:#efe8da; --ink:#241d16; --muted:#6f6252;
@@ -68,6 +65,7 @@
   .overlay h2{font-family:"Cinzel",serif;font-size:clamp(30px,6vw,54px);margin:0;letter-spacing:.05em}
   .overlay h2 .ember{color:#f09a3e}
   .overlay p{margin:0;max-width:520px;font-size:16px;line-height:1.55;color:#e6d9c3}
+  .records{color:#ffd684;font-weight:700;font-size:clamp(12px,2vw,16px)}
   .overlay .keys{font-size:13px;color:#c9b995;line-height:1.5}
   @media (max-width:640px){
     .overlay{gap:6px;padding:12px 16px}
@@ -75,6 +73,13 @@
     .overlay p{font-size:13.5px;line-height:1.45}
     .overlay .big-btn{padding:9px 26px;font-size:16px;margin-top:4px}
     .overlay .keys{font-size:11.5px}
+  }
+  @media (max-width:480px){
+    .overlay{padding:5px;gap:4px}
+    .overlay h2{font-size:6vw}
+    .overlay .big-btn{padding:6px 20px;margin:0;min-height:36px}
+    .overlay p{font-size:clamp(11px,3vw,13px);line-height:1.25}
+    .overlay .keys{font-size:11px;line-height:1.25}
   }
   .big-btn{
     margin-top:8px;border:0;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;color:#fff7ea;
@@ -132,8 +137,9 @@
   .preview b{color:var(--ink)}
   .preview .boss{color:var(--bad);font-weight:700}
 
-  .shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tower-card{
+    min-width:0;overflow-wrap:anywhere;
     text-align:left;border:2px solid var(--line);background:var(--chip);color:var(--ink);
     border-radius:14px;padding:10px 11px;min-height:104px;position:relative;
   }
@@ -227,8 +233,9 @@
       <div class="overlay" id="overlay">
         <h2 id="ov-title"><span class="ember">Ember</span> Bastion</h2>
         <p id="ov-text">黑暗吞噬了大地，唯有熔火堡垒仍在燃烧。指挥官，守住最后的防线，点燃人类的希望之火！</p>
+        <div class="records" id="records"></div>
         <button class="big-btn" id="ov-btn">开始布防</button>
-        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级/出售 · 空格开波 · 1–5 选塔 · Q 熔火天降</div>
+        <div class="keys">点选塔卡 → 点空地建造 · 点已建的塔可升级/出售 · 空格开波 · 1–6 选塔 · F 变速 · Q 熔火天降</div>
       </div>
     </div>
 
@@ -238,7 +245,7 @@
         <button class="start-btn" id="meteor-btn" aria-keyshortcuts="Q" title="全屏伤害 120 + 波次 × 8，魔王减半。冷却 45 秒，不消耗金币。">☄ 熔火天降 · Q</button>
         <div class="ctl-row">
           <button class="ctl" id="pause-btn" aria-pressed="false">暂停</button>
-          <button class="ctl" id="speed-btn">速度 ×1</button>
+          <button class="ctl" id="speed-btn" title="F 切换速度 ×1 / ×2 / ×3">速度 ×1</button>
           <button class="ctl" id="auto-btn" aria-pressed="false">自动开波</button>
         </div>
         <div class="ctl-row">
@@ -288,7 +295,7 @@
     <div class="kit">
       <div class="card">
         <h3>游戏一句话介绍（Game pitch）</h3>
-        <pre id="copy-pitch">Ember Bastion is a browser-based tower defense game built from scratch. Players defend a volcanic fortress against 20 waves of escalating enemies — goblins, runners, armored brutes, shield wardens and a magma boss — by placing and upgrading five tower types (ember turret, frost spire, mortar, arc coil, longshot sniper) with splash, slow and chain-lightning synergies. It runs instantly in any browser, no install needed.</pre>
+        <pre id="copy-pitch">Ember Bastion is a browser-based tower defense game built from scratch. Players defend a volcanic fortress against 20 waves of escalating enemies — goblins, runners, armored brutes, shield wardens and a magma boss — by placing and upgrading six tower types (ember turret, frost spire, mortar, arc coil, longshot sniper, tesla tower) with splash, slow and chain-lightning synergies. It runs instantly in any browser, no install needed.</pre>
         <button class="copy-btn" data-copy="copy-pitch">复制这段</button>
       </div>
       <div class="card">
@@ -319,7 +326,7 @@
     </div>
   </section>
 
-  <footer>Ember Bastion · 从零开发的塔防原型：5 种防御塔、9 种敌人（含小裂变体）、20 波 + 无尽模式、升级/出售、倍速与自动开波。四章地图随剧情变化，终章双入口汇合。后续路线：技能树、排行榜与 Steam 版。</footer>
+  <footer>Ember Bastion · 从零开发的塔防原型：6 种防御塔、9 种敌人（含小裂变体）、20 波 + 无尽模式、升级/出售、倍速与自动开波。四章地图随剧情变化，终章双入口汇合。后续路线：技能树、排行榜与 Steam 版。</footer>
 </div>
 
 <script>
@@ -387,9 +394,12 @@ var TOWERS={
          icon:'<svg viewBox="0 0 32 32"><path d="M18 2L7 18h7l-3 12L24 13h-8z" fill="#9b6dd6"/></svg>'},
   sniper:{name:"狙击长枪",en:"LONGSHOT SNIPER",cost:150,range:5.2,dmg:48,rate:0.4,color:"#3d6ea8",
          desc:"射程极远、射速极慢，总是瞄准走得最远的敌人，一发入魂。",
-         icon:'<svg viewBox="0 0 32 32" fill="none" stroke="#7fb3e8" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="10.5"/><path d="M16 1.5v7M16 23.5v7M1.5 16h7M23.5 16h7"/><circle cx="16" cy="16" r="2.6" fill="#7fb3e8" stroke="none"/></svg>'}
+         icon:'<svg viewBox="0 0 32 32" fill="none" stroke="#7fb3e8" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="10.5"/><path d="M16 1.5v7M16 23.5v7M1.5 16h7M23.5 16h7"/><circle cx="16" cy="16" r="2.6" fill="#7fb3e8" stroke="none"/></svg>'},
+  tesla:{name:"雷电塔",en:"TESLA TOWER",cost:150,range:3.1,dmg:40,rate:0.7,color:"#28d9ee",
+         desc:"高压闪电跳跃 2 次，满级 3 次，每跳保留 75% 伤害。",
+         icon:'<svg viewBox="0 0 32 32"><path d="M10 29h12M13 24h6M16 20v8" stroke="#995923" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="11" r="10" fill="#118aa3"/><path d="M18 2L9 13h6l-2 7 10-12h-6z" fill="#eaffff"/></svg>'}
 };
-var TOWER_ORDER=["ember","frost","mortar","arc","sniper"];
+var TOWER_ORDER=["ember","frost","mortar","arc","sniper","tesla"];
 
 var FOES={
   grunt:{name:"哥布林", hp:24,  speed:54, reward:6,  dmg:1, r:14, color:"#6fae4e", desc:"最常见的杂兵，靠数量压人。"},
@@ -422,6 +432,33 @@ var buildType,selected,hover,shake,flashRed,towerSeq,elapsed,victoryShown,panelS
 var rings,bossPulse,meteorCD;
 var EMBERS=40, PARTICLE_LIMIT=400-EMBERS;
 soundOn=true;
+
+var RECORD_KEY="emberBastion.records.v1";
+var records=readRecords();
+
+function readRecords(){
+  try{
+    var saved=JSON.parse(localStorage.getItem(RECORD_KEY));
+    if(saved && Number.isSafeInteger(saved.bestWave) && saved.bestWave>=0 &&
+       Number.isSafeInteger(saved.endlessBest) && saved.endlessBest>=0 &&
+       typeof saved.cleared==="boolean") return saved;
+  }catch(err){ /* Private browsing or damaged save. */ }
+  return {bestWave:0,cleared:false,endlessBest:0};
+}
+function showRecords(){
+  $("records").textContent="最高波次 "+records.bestWave+" · "+
+    (records.cleared?"已通关":"未通关")+" · 无尽最高 "+(records.endlessBest||"—");
+}
+function updateRecords(cleared){
+  var saved=readRecords();
+  records.bestWave=Math.max(records.bestWave,saved.bestWave,activeWave);
+  records.cleared=records.cleared||saved.cleared||cleared;
+  records.endlessBest=Math.max(records.endlessBest,saved.endlessBest,activeWave>20?activeWave:0);
+  showRecords();
+  try{
+    localStorage.setItem(RECORD_KEY,JSON.stringify(records));
+  }catch(err){ /* Keep records in memory when storage is unavailable. */ }
+}
 
 function reset(){
   setMap(0,true);
@@ -472,11 +509,12 @@ function wavePreviewText(w){
     var s=FOES[t].name+" ×"+counts[t];
     return t==="boss"?'<span class="boss">'+s+"（Boss！）</span>":s;
   });
-  return "下一波（第 "+w+" 波）：<b>"+parts.join(" · ")+"</b>，清完奖励 "+(24+w*2)+" 金币。";
+  return (w>20?"无尽 · ":"")+"下一波（第 "+w+" 波）：<b>"+parts.join(" · ")+"</b>，清完奖励 "+(24+w*2)+" 金币。";
 }
 function startWave(){
   if(waveActive||gameOver||!started) return;
   activeWave=nextWave; nextWave++;
+  updateRecords(false);
   setMap(Math.min(3,Math.floor((activeWave-1)/5)));
   var chapter=CHAPTERS[activeWave];
   if(chapter) showStory(chapter[0]+(activeWave===16?" · 双入口汇合":activeWave>1?" · 地形变化":""),chapter[1]);
@@ -557,12 +595,15 @@ function applyDamage(e,dmg,src){
 function fire(t,target,st){
   var b=TOWERS[t.type];
   t.recoil=0.18;
-  if(t.type==="arc"){
-    var chain=3+(t.level-1), visited=[], cur=target, pts=[{x:t.x,y:t.y-14}], dmg=st.dmg;
+  var tesla=t.type==="tesla";
+  if(t.type==="arc"||tesla){
+    var chain=tesla?(t.level===3?4:3):t.level+2;
+    var originY=tesla?t.y-29-5*(t.level-1):t.y-14;
+    var visited=[], cur=target, pts=[{x:t.x,y:originY}], dmg=st.dmg;
     for(var i=0;i<chain&&cur;i++){
       visited.push(cur); pts.push({x:cur.x,y:cur.y});
-      applyDamage(cur,dmg,t); dmg*=0.65;
-      var best=null,bd=118;
+      applyDamage(cur,dmg,t); dmg*=tesla?0.75:0.65;
+      var best=null,bd=tesla?144:118;
       enemies.forEach(function(e){
         if(e.dead||visited.indexOf(e)>=0) return;
         var d=Math.hypot(e.x-cur.x,e.y-cur.y);
@@ -570,7 +611,7 @@ function fire(t,target,st){
       });
       cur=best;
     }
-    beams.push({pts:pts,ttl:0.15});
+    beams.push({pts:pts,ttl:0.15,color:tesla?b.color:"#c9a6ff",width:tesla?4:3});
     sfx(880,0.06,"sawtooth",0.03);
   }else{
     projectiles.push({
@@ -748,6 +789,7 @@ function update(dt){
     gold+=bonus; score+=activeWave*50;
     if(activeWave===20&&!victoryShown){
       victoryShown=true;
+      updateRecords(true);
       showStory("堡垒守住了 · 可继续无尽模式","烈火淬炼真金，堡垒岿然不动！魔物如潮水般退去，人类迎来了黎明的第一缕曙光。");
       sfx(523,0.22,"triangle",0.13); setTimeout(function(){sfx(659,0.22,"triangle",0.13);},180);
       setTimeout(function(){sfx(784,0.34,"triangle",0.13);},360);
@@ -940,7 +982,7 @@ function draw(now){
   /* beams */
   beams.forEach(function(b){
     ctx.globalAlpha=Math.min(1,b.ttl/0.15);
-    ctx.strokeStyle=b.color||"#c9a6ff"; ctx.lineWidth=b.color?2:3; ctx.lineJoin="round";
+    ctx.strokeStyle=b.color; ctx.lineWidth=b.width||2; ctx.lineJoin="round";
     ctx.beginPath();
     b.pts.forEach(function(p,idx){
       if(idx===0) ctx.moveTo(p.x,p.y);
@@ -1128,6 +1170,18 @@ function drawTower(t){
   }else if(mortar){
     disk(0,-3,10,10,toon("#cd4133",0,-3,10,10,1),2);
     disk(-1,-6,5,5,toon("#ffa343",-1,-6,5,5,1),1.3);
+  }else if(t.type==="tesla"){
+    drum(-19,2,5,"#28556c","#77dcee");
+    for(var coil=0;coil<3;coil++){
+      var ringY=-2-coil*5;
+      drum(ringY,ringY+2,9,"#b86332","#ffcf78");
+      disk(0,ringY,5,2.5,"#28556c");
+    }
+    disk(0,-21,9,9,toon(b.color,0,-21,9,9,1),1.8);
+    disk(-3,-25,3,2,"#ecffff");
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(3,-28); ctx.lineTo(-2,-21);
+    ctx.lineTo(3,-21); ctx.lineTo(-2,-14); ctx.stroke();
   }else if(t.type==="arc"){
     for(var j=0;j<3;j++){
       var y=2-j*6, a=7+j*1.4;
@@ -1142,7 +1196,8 @@ function drawTower(t){
     disk(0,-9,3.6,3.6,"#72bbff"); disk(-1,-10,1.6,1.6,"#ffffff");
   }
   if(t.recoil>0.075){
-    if(t.type==="arc"||t.type==="frost") ctx.translate(0,t.type==="arc"?-17:-24);
+    if(t.type==="tesla") ctx.translate(0,-21);
+    else if(t.type==="arc"||t.type==="frost") ctx.translate(0,t.type==="arc"?-17:-24);
     else{
       ctx.rotate(t.angle);
       ctx.translate(t.type==="sniper"?31:t.type==="mortar"?23:21,0);
@@ -1553,7 +1608,8 @@ function updateHUD(force){
     :autoTimer>0?("下一波 "+Math.ceil(autoTimer)+" 秒后来袭"):("开始第 "+nextWave+" 波");
   if(btn.textContent!==label) btn.textContent=label;
   btn.disabled=waveActive||gameOver||!started;
-  if(force||hudCache.previewWave!==nextWave){
+  if(force) $("wave-preview").hidden=gameOver;
+  if(hudCache.previewWave!==nextWave){
     hudCache.previewWave=nextWave;
     $("wave-preview").innerHTML=wavePreviewText(nextWave);
   }
@@ -1677,13 +1733,13 @@ $("ov-btn").addEventListener("click",function(){
 document.addEventListener("keydown",function(ev){
   if(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName)) return;
   var k=ev.key.toLowerCase();
-  if(k>="1"&&k<="5"){
+  if(/^[1-9]$/.test(k)&&Number(k)<=TOWER_ORDER.length){
     buildType=TOWER_ORDER[Number(k)-1]; selected=null; renderShop(); renderPanel(true);
   }else if(k===" "){
     ev.preventDefault(); ensureAudio(); startWave();
   }else if(k==="p"){ $("pause-btn").click(); }
   else if(k==="q"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){ castMeteor(); }
-  else if(k==="f"){ $("speed-btn").click(); }
+  else if(k==="f"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){ $("speed-btn").click(); }
   else if(k==="u"){ upgradeSelected(); }
   else if(k==="escape"){ buildType=null; selected=null; renderShop(); renderPanel(true); }
 });
@@ -1753,6 +1809,7 @@ function frame(now){
   draw(now);
   requestAnimationFrame(frame);
 }
+showRecords();
 reset();
 requestAnimationFrame(frame);
 })();
